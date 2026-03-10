@@ -1,0 +1,61 @@
+{
+  "appId": "691f70cf-f20a-41e4-8f2d-e5594b8c9475",
+  "appDisplayName": "Task Manager Project",
+  "description": null,
+  "environmentId": "d8780a3f-cf8a-e309-b719-c37964c97f06",
+  "buildPath": "./dist",
+  "buildEntryPoint": "index.html",
+  "logoPath": "Default",
+  "localAppUrl": "http://localhost:3000/",
+  "region": "prod",
+  "connectionReferences": {
+    "86e1c36f-4fc4-43d7-9830-cf6f099c7ea0": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "displayName": "SharePoint",
+      "dataSources": [
+        "an-projects",
+        "an-tasks",
+        "an-comments",
+        "an_projects",
+        "an_tasks",
+        "an_comments"
+      ],
+      "authenticationType": null,
+      "sharedConnectionId": null,
+      "dataSets": {
+        "https://ffactory.sharepoint.com/HLOG": {
+          "dataSources": {
+            "an-projects": {
+              "tableName": "534ba477-f170-42da-8c3f-f9a742295bcd"
+            },
+            "an-tasks": {
+              "tableName": "90cd59ba-909b-4396-bc8d-b48e80d0a203"
+            },
+            "an-comments": {
+              "tableName": "7e262e82-3784-41e4-bddb-1ab4ad346e85"
+            },
+            "an_projects": {
+              "tableName": "534ba477-f170-42da-8c3f-f9a742295bcd"
+            },
+            "an_tasks": {
+              "tableName": "90cd59ba-909b-4396-bc8d-b48e80d0a203"
+            },
+            "an_comments": {
+              "tableName": "7e262e82-3784-41e4-bddb-1ab4ad346e85"
+            }
+          }
+        }
+      }
+    },
+    "b0c6b46f-b440-4ff2-bfca-41465fb6a7ee": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_office365users",
+      "displayName": "Office 365 Users",
+      "dataSources": [
+        "office365users"
+      ],
+      "dataSets": {}
+    }
+  },
+  "databaseReferences": {},
+  "version": "1.0"
+}

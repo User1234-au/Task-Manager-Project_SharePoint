@@ -17,7 +17,7 @@ body {
 
 .header {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 15px 30px;
+  padding: 20px 30px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -138,104 +138,51 @@ body {
 .project-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 15px;
 }
 
 .project-item {
   background: white;
   padding: 15px;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   transition: all 0.2s;
-  position: relative;
 }
 
 .project-item:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 .project-item h3 {
+  margin: 0 0 8px 0;
   font-size: 16px;
-  color: #1f2937;
-  margin-bottom: 6px;
-  font-weight: 600;
+  color: #1e293b;
 }
 
-.description {
-  color: #6b7280;
-  margin-bottom: 8px;
-  line-height: 1.4;
+.project-item p {
+  margin: 0 0 8px 0;
   font-size: 14px;
+  color: #64748b;
 }
 
-.project-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+.project-item > span {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
+.project-item > div {
   margin-bottom: 10px;
-  align-items: center;
 }
 
-.status {
-  padding: 4px 8px;
-  border-radius: 12px;
+.project-item small {
+  color: #94a3b8;
   font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
-.status-en-cours {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.status-terminé {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.status-en-attente {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.status-planned {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.status-active {
-  background: #fed7aa;
-  color: #9a3412;
-}
-
-.status-completed {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.status-closed {
-  background: #f3f4f6;
-  color: #374151;
-}
-
-.dates {
-  color: #6b7280;
-  font-size: 13px;
-}
-
-.project-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.edit-btn,
-.delete-btn {
+.project-item button {
   padding: 6px 12px;
+  margin-right: 8px;
   border-radius: 6px;
   border: none;
   cursor: pointer;
@@ -244,19 +191,70 @@ body {
   transition: all 0.2s;
 }
 
-.edit-btn {
+.project-item button:first-of-type {
   background: #3b82f6;
   color: white;
 }
 
-.edit-btn:hover {
+.project-item button:first-of-type:hover {
   background: #2563eb;
   transform: translateY(-1px);
 }
 
-.delete-btn {
+.project-item button:nth-of-type(2) {
+  background: #10b981;
+  color: white;
+}
+
+.project-item button:nth-of-type(2):hover {
+  background: #059669;
+  transform: translateY(-1px);
+}
+
+.project-item button:nth-of-type(3) {
   background: #ef4444;
   color: white;
+}
+
+.project-item button:nth-of-type(3):hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  width: fit-content;
+}
+
+.status-planned {
+  background: #e3e8ef;
+  color: #374151;
+}
+
+.status-active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-completed {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-closed {
+  background: #fce7f3;
+  color: #831843;
+}
+
+.status-unknown {
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 .delete-btn:hover {

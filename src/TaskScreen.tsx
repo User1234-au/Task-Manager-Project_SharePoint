@@ -3,7 +3,7 @@ import { AN_TasksService } from './generated/services/AN_TasksService';
 import { AN_CommentsService } from './generated/services/AN_CommentsService';
 import { Office365UsersService } from './generated/services/Office365UsersService';
 import type { AN_TasksRead, StatusValue, PriorityValue, ProjectValue, AssignToValue } from './generated/models/AN_TasksModel';
-import type { AN_CommentsRead, TaskValue } from './generated/models/AN_CommentsModel';
+import type { AN_CommentsRead, TaskValue, Author0Value } from './generated/models/AN_CommentsModel';
 import type { User } from './generated/models/Office365UsersModel';
 
 interface TaskScreenProps {
@@ -46,6 +46,7 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<{ type: 'task' | 'comment', id: number, title: string } | null>(null);
+  const [currentUser, setCurrentUser] = useState<Author0Value | null>(null);
 
   useEffect(() => {
     initializeScreen();
@@ -66,6 +67,7 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
         fetchTasks(),
         fetchStatuses(),
         fetchPriorities(),
+        fetchCurrentUser(),
       ]);
       // Don't load all users initially, wait for search
     } catch (err) {
@@ -88,8 +90,10 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
 
   async function fetchComments(taskId: number) {
     try {
-      const result = await AN_CommentsService.getAll({ expand: ['Author0'] });
+      const result = await AN_CommentsService.getAll({ expand: ['Author0', 'Author'] });
       const taskComments = (result.data || []).filter(c => c.Task?.Id === taskId);
+      console.log('Fetched comments:', taskComments);
+      taskComments.forEach(c => console.log(`  Comment ID ${c.ID}: Author0=`, c.Author0, ', Author=', c.Author));
       setComments(taskComments);
     } catch (error) {
       console.error('Error fetching comments:', error);
@@ -115,6 +119,29 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
       console.log('Priorities loaded:', dataArray);
     } catch (error) {
       console.error('Error fetching priorities:', error);
+    }
+  }
+
+  async function fetchCurrentUser() {
+    try {
+      const result = await Office365UsersService.MyProfile();
+      console.log('Current user:', result);
+      // Access the data property from the operation result
+      const userData = (result as any)?.data || result;
+      if (userData && userData.DisplayName) {
+        const user: Author0Value = {
+          "@odata.type": "#microsoft.graph.user",
+          Claims: userData.UserPrincipalName || userData.Id || '',
+          DisplayName: userData.DisplayName || '',
+          Email: userData.Mail || '',
+          Picture: '',
+          Department: userData.Department || '',
+          JobTitle: userData.JobTitle || '',
+        };
+        setCurrentUser(user);
+      }
+    } catch (error) {
+      console.error('Error fetching current user:', error);
     }
   }
 
@@ -297,6 +324,9 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
         const payload = {
           CommenText: commentText,
           Task: taskObj,
+          Created0: new Date().toISOString().split('T')[0], // Format YYYY-MM-DD
+          Created: new Date().toISOString(),
+          ...(currentUser && { Author0: currentUser }),
         };
         
         console.log('Saving comment with payload:', JSON.stringify(payload, null, 2));
@@ -554,7 +584,7 @@ export default function TaskScreen({ projectId }: TaskScreenProps) {
                   comments.map(comment => (
                     <div key={comment.ID} className={`comment-item ${editingComment?.ID === comment.ID ? 'editing' : ''}`}>
                       <div className="comment-content">
-                        <span className="comment-author">{comment.Author0?.DisplayName || 'Anonymous'}</span>
+                        <span className="comment-author">{comment.Author0?.DisplayName || comment.Author?.DisplayName || 'Anonymous'}</span>
                         <p className="comment-text">{comment.CommenText}</p>
                         <span className="comment-date">{new Date((comment.Created0 || comment.Created) || '').toLocaleDateString()}</span>
                       </div>

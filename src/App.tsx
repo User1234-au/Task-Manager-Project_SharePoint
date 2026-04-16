@@ -35,7 +35,7 @@ export default function App() {
   const [editingProject, setEditingProject] = useState<AN_ProjectsRead | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
-  const [selectedStatusId, setSelectedStatusId] = useState<number | null>(null);
+  const [selectedStatusIndex, setSelectedStatusIndex] = useState<number>(-1);
   const [formData, setFormData] = useState<Partial<AN_ProjectsWrite>>({
     Title: '',
     Description: '',
@@ -105,7 +105,7 @@ export default function App() {
   const handleAdd = () => {
     setEditingProject(null);
     setFormData({ Title: '', Description: '', StartDate: '', EndDate: '' });
-    setSelectedStatusId(null);
+    setSelectedStatusIndex(-1);
     setShowForm(true);
   };
 
@@ -117,8 +117,8 @@ export default function App() {
       StartDate: project.StartDate || '',
       EndDate: project.EndDate || '',
     });
-    const statusId = statuses.find(s => s.Value === project.Statut?.Value)?.Id || null;
-    setSelectedStatusId(statusId);
+    const statusIndex = statuses.findIndex(s => s.Value === project.Statut?.Value);
+    setSelectedStatusIndex(statusIndex);
     setShowForm(true);
   };
 
@@ -130,17 +130,16 @@ export default function App() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // Version restaurée : on envoie Statut comme string (ancienne logique)
       const dataToSave: any = { ...formData };
-      if (selectedStatusId !== null) {
-        // Trouver la valeur du statut à partir de l'ID sélectionné
-        const selectedStatus = statuses.find(s => s.Id === selectedStatusId);
+      if (selectedStatusIndex >= 0 && selectedStatusIndex < statuses.length) {
+        // Utiliser l'index pour accéder au statut
+        const selectedStatus = statuses[selectedStatusIndex];
         if (selectedStatus) {
-          dataToSave["Statut"] = selectedStatus.Value;
+          dataToSave["Statut"] = selectedStatus; // Envoyer l'objet complet, pas juste la Value
         }
       }
       console.log('=== SUBMIT DEBUG ===');
-      console.log('selectedStatusId:', selectedStatusId);
+      console.log('selectedStatusIndex:', selectedStatusIndex);
       console.log('Full dataToSave:', dataToSave);
       console.log('Keys in dataToSave:', Object.keys(dataToSave));
 
@@ -150,7 +149,7 @@ export default function App() {
         console.log('Update result.success:', result.success);
         console.log('Update result.error:', result.error);
         if (result.success) {
-          setProjects(projects.map(p => p.ID === editingProject.ID ? result.data! : p));
+          await fetchProjects();
           console.log('✓ Project updated successfully');
         } else {
           console.log('✗ Update failed');
@@ -161,7 +160,7 @@ export default function App() {
         console.log('Create result.success:', result.success);
         console.log('Create result.error:', result.error);
         if (result.success) {
-          setProjects([...projects, result.data!]);
+          await fetchProjects();
           console.log('✓ Project created successfully');
         } else {
           console.log('✗ Create failed');
@@ -169,7 +168,7 @@ export default function App() {
       }
       setShowForm(false);
       setFormData({ Title: '', Description: '', StartDate: '', EndDate: '' });
-      setSelectedStatusId(null);
+      setSelectedStatusIndex(-1);
       setEditingProject(null);
     } catch (error) {
       console.error('❌ EXCEPTION in handleSubmit:', error);
@@ -198,7 +197,7 @@ export default function App() {
     setShowForm(false);
     setEditingProject(null);
     setFormData({ Title: '', Description: '', StartDate: '', EndDate: '' });
-    setSelectedStatusId(null);
+    setSelectedStatusIndex(-1);
   };
 
   if (loading) return <div className="loading">Loading projects...</div>;
@@ -245,12 +244,12 @@ export default function App() {
                 rows={3}
               />
               <select
-                value={selectedStatusId || ''}
-                onChange={(e) => setSelectedStatusId(e.target.value ? Number(e.target.value) : null)}
+                value={selectedStatusIndex}
+                onChange={(e) => setSelectedStatusIndex(Number(e.target.value))}
                 required
               >
-                <option value="">Select Status</option>
-                {statuses.map(s => <option key={s.Id} value={s.Id}>{s.Value}</option>)}
+                <option value={-1}>Select Status</option>
+                {statuses.map((s, idx) => <option key={idx} value={idx}>{s.Value}</option>)}
               </select>
               <input
                 type="date"
@@ -274,20 +273,18 @@ export default function App() {
             {projects.length === 0 ? (
               <p className="no-projects">No projects yet. Add your first project!</p>
             ) : (
-              projects.map(project => (
+              projects.map((project) => (
                 <div key={project.ID} className="project-item">
                   <h3>{project.Title}</h3>
-                  <p className="description">{project.Description}</p>
-                  <div className="project-details">
-                    <span className={`status ${getStatusClass(project.Statut?.Value)}`}>{project.Statut?.Value || 'Unknown'}</span>
-                    <span className="dates">Start: {new Date(project.StartDate).toLocaleDateString()}</span>
-                    {project.EndDate && <span className="dates">End: {new Date(project.EndDate).toLocaleDateString()}</span>}
+                  <p>{project.Description}</p>
+                  <span className={`status ${getStatusClass(project.Statut?.Value)}`}>{project.Statut?.Value || 'Unknown'}</span>
+                  <div>
+                    <small>{new Date(project.StartDate).toLocaleDateString()}</small>
+                    {project.EndDate && <small> - {new Date(project.EndDate).toLocaleDateString()}</small>}
                   </div>
-                  <div className="project-actions">
-                    <button onClick={() => handleEdit(project)} className="edit-btn">Edit</button>
-                    <button onClick={() => handleDelete(project.ID!)} className="delete-btn">Delete</button>
-                    <button onClick={() => { setSelectedProject(project); setCurrentScreen('tasks'); }} className="view-tasks-btn">View Tasks</button>
-                  </div>
+                  <button onClick={() => { setSelectedProject(project); setCurrentScreen('tasks'); }}>View Tasks</button>
+                  <button onClick={() => handleEdit(project)}>Edit</button>
+                  <button onClick={() => handleDelete(project.ID!)}>Delete</button>
                 </div>
               ))
             )}
